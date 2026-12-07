@@ -415,111 +415,150 @@ async function checkTransaction(transactionId) {
 // ADD STAMP
 // ------------------------------------
 
+
 async function addStamp() {
-  if(!currentQR || !currentMember) {
-    message('Scan QR member terlebih dahulu.','error');
+  if (!currentQR || !currentMember) {
+    message('Scan QR member terlebih dahulu.', 'error');
     return;
   }
 
-  const pin=document.getElementById('cashierPin').value.trim();
-  const transactionId=document.getElementById('transactionId').value.trim();
+  const pin = document.getElementById('cashierPin').value.trim();
+  const transactionId = document.getElementById('transactionId').value.trim();
 
-  if(!pin) {
-    message('PIN kasir wajib diisi.','error');
+  if (!pin) {
+    message('PIN kasir wajib diisi.', 'error');
     return;
   }
 
-  if(!transactionId) {
-    message('Nomor nota wajib diisi.','error');
+  if (!transactionId) {
+    message('Nomor nota wajib diisi.', 'error');
     return;
   }
 
-  const btn=document.getElementById('addBtn');
-  btn.disabled=true;
-  btn.textContent='MEMPROSES...';
+  if (transactionId.length < 3 || transactionId.length > 50) {
+    message('Nomor nota harus terdiri dari 3–50 karakter.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('addBtn');
+  let stage = 'Memeriksa nomor transaksi';
+
+  btn.disabled = true;
+  btn.textContent = 'MEMPROSES...';
 
   try {
-    // Cegah nomor transaksi ganda.
-    const before=await checkTransaction(transactionId);
+    // 1. Periksa transaksi ganda
+    message('Memeriksa nomor nota...', 'info');
 
-    if(before.success && before.found) {
-      message('Nomor transaksi sudah pernah digunakan. Gunakan nomor nota lain.','error');
-      return;
+    const before = await checkTransaction(transactionId);
+
+    if (!before || before.success !== true) {
+      throw new Error('Server tidak memberikan hasil pemeriksaan nomor nota.');
     }
 
-    message('Mengirim transaksi ke server...','info');
-
-    // POST no-cors: respons tidak dibaca browser.
-    // Keberhasilan diverifikasi melalui ledger read-only.
-    await fetch(API_URL,{
-      method:'POST',
-      mode:'no-cors',
-      redirect:'follow',
-      headers:{
-        'Content-Type':'text/plain;charset=UTF-8'
-      },
-      body:JSON.stringify({
-        api:'add',
-        qrToken:currentQR,
-        transactionId:transactionId,
-        cashierPin:pin
-      })
-    });
-
-    message('Transaksi dikirim. Memeriksa ledger...','info');
-
-    let confirmed=false;
-
-    for(let i=0;i<12;i++) {
-      await new Promise(resolve=>setTimeout(resolve,1500));
-
-      const check=await checkTransaction(transactionId);
-
-      if(check.success && check.found) {
-        confirmed=true;
-        break;
-      }
-    }
-
-    if(!confirmed) {
+    if (before.found) {
       message(
-        'Transaksi belum terkonfirmasi. Periksa PIN, nomor nota, dan riwayat eksekusi Apps Script sebelum mencoba ulang.',
+        'Nomor transaksi sudah pernah digunakan. Gunakan nomor nota lain.',
         'error'
       );
       return;
     }
 
-    // Ambil saldo terbaru dari server.
-    const updated=await apiGet({
-      api:'verify',
-      qr:currentQR
+    // 2. Kirim transaksi ke Apps Script
+    stage = 'Mengirim transaksi ke Google Apps Script';
+    message('Mengirim transaksi ke server...', 'info');
+
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      redirect: 'follow',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8'
+      },
+      body: JSON.stringify({
+        api: 'add',
+        qrToken: currentQR,
+        transactionId: transactionId,
+        cashierPin: pin
+      })
     });
 
-    if(updated && updated.success===true) {
-      const detail=updated.member || updated.data || updated;
-      const newStamp=field(
-        updated,['stamp','stamp_balance'],
-        field(detail,['stamp_balance','stamp'],0)
-      );
+    // 3. Periksa ledger
+    stage = 'Memastikan transaksi tercatat di spreadsheet';
+    message('Transaksi dikirim. Memeriksa catatan...', 'info');
 
-      threshold=Number(field(updated,['threshold'],threshold))||threshold;
-      updateBalance(newStamp);
+    let confirmed = false;
+    let lastCheckError = '';
+
+    for (let i = 0; i < 12; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      try {
+        const check = await checkTransaction(transactionId);
+
+        if (check && check.success === true && check.found === true) {
+          confirmed = true;
+          break;
+        }
+      } catch (err) {
+        lastCheckError = err.message || String(err);
+      }
     }
 
-    document.getElementById('transactionId').value='';
+    if (!confirmed) {
+      throw new Error(
+        'Transaksi belum terkonfirmasi di ledger. ' +
+        (lastCheckError ? 'Pemeriksaan terakhir: ' + lastCheckError : '') +
+        ' Jangan kirim ulang nomor nota ini sebelum memeriksa spreadsheet.'
+      );
+    }
 
-    message('Stamp berhasil ditambahkan!','success');
+    // 4. Ambil saldo terbaru
+    stage = 'Memperbarui saldo stamp member';
 
-  } catch(error) {
-    console.error(error);
+    try {
+      const updated = await apiGet({
+        api: 'verify',
+        qr: currentQR
+      });
+
+      if (updated && updated.success === true) {
+        const detail = updated.member || updated.data || updated;
+
+        const newStamp = field(
+          updated,
+          ['stamp', 'stamp_balance'],
+          field(detail, ['stamp_balance', 'stamp'], 0)
+        );
+
+        threshold = Number(field(updated, ['threshold'], threshold)) || threshold;
+        updateBalance(newStamp);
+      }
+
+      document.getElementById('transactionId').value = '';
+      message('Stamp berhasil ditambahkan!', 'success');
+
+    } catch (refreshError) {
+      // Transaksi sudah tercatat. Jangan menganggap transaksi gagal.
+      message(
+        'Transaksi sudah tercatat, tetapi saldo belum berhasil diperbarui. ' +
+        'Silakan scan ulang member untuk melihat saldo terbaru.',
+        'info'
+      );
+    }
+
+  } catch (error) {
+    console.error('DIVA STAMP ERROR:', stage, error);
+
     message(
-      'Gagal memproses transaksi: '+error.message,
+      'Gagal pada tahap: ' + stage + '. ' +
+      (error.message || String(error)),
       'error'
     );
 
   } finally {
-    btn.disabled=false;
-    btn.textContent='+ TAMBAH STAMP';
+    btn.disabled = false;
+    btn.textContent = '+ TAMBAH STAMP';
   }
 }
 
