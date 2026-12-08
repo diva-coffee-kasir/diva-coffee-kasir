@@ -2,965 +2,665 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#5d1620">
-  <title>DIVA COFFEE — Digital Loyalty</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DIVA COFFEE - Kasir Loyalty</title>
+
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     :root {
-      --maroon:#7a1f2b;
-      --dark:#5d1620;
-      --ivory:#f9f6f1;
-      --gold:#c7a45b;
-      --ink:#2b2020;
-      --muted:#827777;
-      --line:#eadfd8;
-      --white:#fff;
-      --green:#287a4b;
-      --red:#b42318;
+      --maroon: #7a1f2b;
+      --dark: #5d1620;
+      --ivory: #f9f6f1;
+      --gold: #c9a45c;
+      --text: #292323;
+      --muted: #777;
+      --green: #218838;
+      --red: #c62828;
     }
 
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
 
     body {
-      margin:0;
-      min-height:100vh;
-      color:var(--ink);
-      background:linear-gradient(145deg,#f9f6f1 0%,#f1e8df 100%);
-      font-family:Inter,Arial,sans-serif;
+      margin: 0;
+      padding: 18px 12px;
+      background: var(--ivory);
+      color: var(--text);
+      font-family: Arial, sans-serif;
     }
 
-    .wrap {
-      width:min(100% - 28px,520px);
-      margin:0 auto;
-      padding:24px 0 40px;
+    .container {
+      max-width: 480px;
+      margin: auto;
     }
 
-    header {
-      text-align:center;
-      margin-bottom:20px;
+    .header {
+      background: var(--maroon);
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+      border-radius: 18px;
+      margin-bottom: 17px;
+      box-shadow: 0 5px 15px #00000015;
     }
 
-    .brand {
-      display:inline-flex;
-      flex-direction:column;
-      align-items:center;
-      color:var(--dark);
-      line-height:.9;
-      letter-spacing:4px;
+    .logo {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: 3px;
     }
 
-    .brand strong {
-      font-size:35px;
-      font-weight:900;
-    }
+    .logo span { color: var(--gold); }
 
-    .brand span {
-      margin-top:7px;
-      font-size:12px;
-      letter-spacing:6px;
-      font-weight:700;
+    .subtitle {
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-top: 5px;
     }
 
     .tagline {
-      color:var(--muted);
-      font-size:12px;
-      margin-top:12px;
-      letter-spacing:.4px;
+      color: #ead7ae;
+      font-size: 11px;
+      margin-top: 12px;
+      font-style: italic;
     }
 
     .card {
-      background:rgba(255,255,255,.94);
-      border:1px solid rgba(122,31,43,.09);
-      border-radius:22px;
-      padding:20px;
-      margin:14px 0;
-      box-shadow:0 12px 35px rgba(65,30,30,.07);
+      background: white;
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 12px #0000000d;
     }
 
-    h1 {
-      font-size:21px;
-      margin:0 0 6px;
-      color:var(--dark);
+    .section-title {
+      font-size: 16px;
+      color: var(--maroon);
+      margin: 0 0 14px;
     }
 
-    h2 {
-      font-size:16px;
-      margin:0 0 14px;
-      color:var(--dark);
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f4f4f4;
     }
 
-    p { line-height:1.5; }
-
-    .sub {
-      color:var(--muted);
-      font-size:13px;
-      margin:0 0 16px;
-    }
-
-    label {
-      display:block;
-      font-size:12px;
-      font-weight:700;
-      margin:12px 0 7px;
-    }
-
-    input {
-      width:100%;
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:14px;
-      font-size:16px;
-      outline:none;
-      background:#fff;
-    }
-
-    input:focus {
-      border-color:var(--gold);
-      box-shadow:0 0 0 3px rgba(199,164,91,.16);
+    .button-group {
+      display: flex;
+      gap: 9px;
+      margin-top: 13px;
     }
 
     button {
-      border:0;
-      border-radius:12px;
-      padding:13px 16px;
-      font-size:14px;
-      font-weight:800;
-      cursor:pointer;
-      transition:.15s ease;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     button:disabled {
-      opacity:.5;
-      cursor:not-allowed;
+      opacity: .5;
+      cursor: not-allowed;
     }
 
-    .primary {
-      width:100%;
-      background:var(--maroon);
-      color:#fff;
-    }
+    .btn { flex: 1; }
+    .primary { background: var(--maroon); color: white; }
+    .secondary { background: #eee9e3; color: var(--maroon); }
+    .gold { background: var(--gold); color: #302313; }
 
-    .primary:hover { background:var(--dark); }
-
-    .secondary {
-      background:#f3e9e5;
-      color:var(--dark);
-    }
-
-    .gold {
-      background:var(--gold);
-      color:#2c2013;
-    }
-
-    .actions {
-      display:flex;
-      gap:9px;
-      margin-top:12px;
-    }
-
-    .actions button { flex:1; }
-
-    #reader {
-      width:100%;
-      overflow:hidden;
-      border-radius:15px;
-      background:#21191a;
-      min-height:0;
-    }
-
-    #reader:empty { display:none; }
-
-    .status {
-      display:none;
-      padding:12px 14px;
-      border-radius:12px;
-      margin-top:13px;
-      font-size:13px;
-      line-height:1.45;
-    }
-
-    .status.show { display:block; }
-    .status.info { background:#f1f0eb; color:#51483d; }
-    .status.success { background:#e8f4ec; color:#205c37; }
-    .status.error { background:#fff0ee; color:#9b2118; }
-
-    .member { display:none; }
-    .member.show { display:block; }
-
-    .member-top {
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      align-items:flex-start;
-    }
+    .member-info { display: none; }
 
     .member-name {
-      font-size:20px;
-      font-weight:900;
-      color:var(--dark);
+      font-size: 21px;
+      font-weight: bold;
+      color: var(--maroon);
+      margin-bottom: 5px;
     }
 
     .member-id {
-      color:var(--muted);
-      font-size:11px;
-      margin-top:5px;
-      overflow-wrap:anywhere;
-    }
-
-    .pill {
-      border-radius:99px;
-      padding:6px 10px;
-      background:#e8f4ec;
-      color:var(--green);
-      font-size:10px;
-      font-weight:800;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
     }
 
     .stamp-box {
-      margin:18px 0 14px;
-      padding:16px;
-      border-radius:16px;
-      background:var(--ivory);
-      border:1px solid #eee3d7;
+      background: var(--ivory);
+      border: 1px solid #eee4d7;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
     }
 
-    .stamp-count {
-      display:flex;
-      justify-content:space-between;
-      align-items:baseline;
+    .stamp-label {
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    .stamp-count strong {
-      font-size:34px;
-      color:var(--maroon);
+    .stamp {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--maroon);
+      margin-top: 7px;
     }
 
-    .stamp-count span {
-      color:var(--muted);
-      font-size:12px;
+    .stamp-caption {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
     }
 
     .progress {
-      height:9px;
-      background:#e7ddd5;
-      border-radius:99px;
-      overflow:hidden;
-      margin-top:12px;
+      height: 9px;
+      background: #e9e1d9;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 13px;
     }
 
-    .progress > div {
-      height:100%;
-      width:0;
-      background:linear-gradient(90deg,var(--maroon),var(--gold));
-      border-radius:99px;
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--gold);
+      transition: width .3s;
     }
 
-    .reward-note {
-      font-size:12px;
-      color:var(--muted);
-      margin:12px 0 0;
+    .form-group { margin-top: 17px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
     }
 
-    .foot {
-      text-align:center;
-      color:#9a8e86;
-      font-size:11px;
-      margin-top:20px;
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd4ca;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
     }
 
-    .hidden { display:none !important; }
+    input:focus {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px #7a1f2b14;
+    }
 
-    @media (max-width:380px) {
-      .card { padding:16px; }
-      .actions { flex-direction:column; }
-      .brand strong { font-size:31px; }
+    .btn-submit {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--maroon);
+      color: white;
+      padding: 15px;
+      font-size: 15px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      background: #f3eeee;
+      color: var(--red);
+      margin-top: 10px;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .message.success {
+      display: block;
+      background: #e8f5e9;
+      color: #216b32;
+    }
+
+    .message.error {
+      display: block;
+      background: #ffebee;
+      color: #b71c1c;
+    }
+
+    .message.info {
+      display: block;
+      background: #fff8e7;
+      color: #765719;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      padding: 12px 0;
+    }
+
+    @media(max-width:360px) {
+      body { padding: 12px 9px; }
+      .stamp { font-size: 31px; }
     }
   </style>
 </head>
 
 <body>
-<main class="wrap">
+<div class="container">
 
-  <header>
-    <div class="brand">
-      <strong>DIVA</strong>
-      <span>COFFEE</span>
-    </div>
+  <header class="header">
+    <div class="logo">DIVA<span> COFFEE</span></div>
+    <div class="subtitle">DIGITAL LOYALTY PROGRAM</div>
     <div class="tagline">One cup that matters.</div>
   </header>
 
   <section class="card">
-    <h1>DIVA COFFEE Kasir</h1>
-    <p class="sub">
-      Digital Loyalty — scan QR member untuk melihat dan menambahkan stamp.
-    </p>
+    <h3 class="section-title">Scan QR Member</h3>
 
     <div id="reader"></div>
 
-    <div class="actions">
-      <button class="primary" id="scanButton" onclick="mulaiScan()">
-        📷 Scan QR Member
+    <div class="button-group">
+      <button class="btn primary" id="btnMulai" onclick="mulaiScan()">
+        📷 Mulai Scan
       </button>
-
-      <button class="secondary hidden" id="stopButton" onclick="hentikanScan()">
+      <button class="btn secondary" id="btnStop"
+        onclick="hentikanScan()" disabled>
         Hentikan
       </button>
     </div>
 
-    <div id="scanStatus" class="status" role="status"></div>
+    <div id="pesan" class="message"></div>
   </section>
 
-  <section class="card member" id="memberCard">
+  <section class="card member-info" id="member">
+    <h3 class="section-title">Informasi Member</h3>
 
-    <div class="member-top">
-      <div>
-        <div class="member-name" id="memberName">-</div>
-        <div class="member-id" id="memberId">-</div>
-      </div>
-      <span class="pill" id="memberStatus">AKTIF</span>
-    </div>
+    <div class="member-name" id="namaMember">-</div>
+    <div class="member-id" id="idMember">-</div>
 
     <div class="stamp-box">
-      <div class="stamp-count">
-        <strong>
-          <span id="stampBalance">0</span>
-          <small style="font-size:15px"> stamp</small>
-        </strong>
-
-        <span>
-          Target <b id="stampTarget">10</b> stamp
-        </span>
+      <div class="stamp-label">SALDO STAMP ANDA</div>
+      <div class="stamp" id="saldoStamp">0 / 10</div>
+      <div class="stamp-caption">
+        Kumpulkan stamp untuk mendapatkan reward
       </div>
-
       <div class="progress">
-        <div id="stampProgress"></div>
+        <div class="progress-bar" id="progressBar"></div>
       </div>
-
-      <p class="reward-note" id="rewardNote">
-        Kumpulkan stamp untuk mendapatkan reward.
-      </p>
     </div>
 
-    <label for="transactionId">
-      Nomor transaksi / nomor nota
-    </label>
+    <div class="form-group">
+      <label for="nomorNota">Nomor Nota / ID Transaksi</label>
+      <input id="nomorNota" type="text"
+        placeholder="Contoh: TRX-001" autocomplete="off">
+    </div>
 
-    <input
-      id="transactionId"
-      type="text"
-      maxlength="50"
-      placeholder="Contoh: DC-20261208-001"
-      autocomplete="off"
-    >
-
-    <p class="sub" style="margin:8px 0 0">
-      Pastikan transaksi sudah dibayar. Satu nomor transaksi hanya bisa memperoleh stamp satu kali.
-    </p>
-
-    <button
-      class="primary"
-      id="stampButton"
-      style="margin-top:14px"
-      onclick="konfirmasiStamp()"
-    >
-      + Tambahkan 1 Stamp
+    <button class="btn-submit" id="btnTambah"
+      onclick="konfirmasiStamp()">
+      + TAMBAH STAMP
     </button>
 
-    <button
-      class="secondary"
-      style="width:100%;margin-top:9px"
-      onclick="resetMember()"
-    >
-      Pilih Member Lain
+    <button class="btn-reset" onclick="resetMember()">
+      Reset Member
     </button>
-
-    <div id="stampStatus" class="status" role="status"></div>
-
   </section>
 
-  <div class="foot">
-    DIVA COFFEE · Digital Loyalty System
+  <div class="footer">
+    DIVA COFFEE © 2026<br>
+    Digital Loyalty Management System
   </div>
-
-</main>
+</div>
 
 <script>
-
-  // =========================================
-  // KONFIGURASI API GOOGLE APPS SCRIPT
-  // =========================================
-
+  // URL WEB APP DIVA COFFEE
   const API_URL =
     'https://script.google.com/macros/s/AKfycbxfZ4mdfPi-32rOrBRQz7vem3JbEl1ZCeCiVMyCvyyzlRMJoHNIYkmnAAbQAyXE3jiy/exec';
 
-  const CALLBACK_NAME = 'DIVA_API_CALLBACK';
-
   let html5QrCode = null;
+  let scannerAktif = false;
+  let sedangProses = false;
+  let qrTokenAktif = '';
+  let memberAktif = null;
+  let batasStamp = 10;
   let requestAktif = false;
-  let qrMemberAktif = '';
-  let dataMemberAktif = null;
-  let scanSedangAktif = false;
 
-
-  // =========================================
-  // STATUS PESAN
-  // =========================================
-
-  function tampilStatus(id, message, type = 'info') {
-
-    const el = document.getElementById(id);
-
-    el.textContent = message;
-
-    el.className = 'status show ' + type;
-  }
-
-
-  function sembunyikanStatus(id) {
-
-    const el = document.getElementById(id);
-
-    el.textContent = '';
-
-    el.className = 'status';
-  }
-
-
-  // =========================================
-  // API JSONP
-  // =========================================
+  // =====================================
+  // KOMUNIKASI JSONP KE APPS SCRIPT
+  // =====================================
 
   function apiGet(params) {
-
     return new Promise((resolve, reject) => {
-
       if (requestAktif) {
-
-        reject(
-          new Error('Permintaan sebelumnya masih diproses. Tunggu sebentar.')
-        );
-
+        reject(new Error('Permintaan sebelumnya masih diproses.'));
         return;
       }
 
       requestAktif = true;
 
-      const callbackKey = CALLBACK_NAME;
-
       const script = document.createElement('script');
-
       let selesai = false;
 
       const bersihkan = () => {
-
         if (selesai) return;
-
         selesai = true;
-
         requestAktif = false;
-
         clearTimeout(timer);
-
         script.remove();
-
-        try {
-          delete window[callbackKey];
-        } catch (_) {
-          window[callbackKey] = undefined;
-        }
-
+        window.DIVA_API_CALLBACK = null;
       };
 
-
-      const timer = setTimeout(() => {
-
+      window.DIVA_API_CALLBACK = function(data) {
         bersihkan();
-
-        reject(
-          new Error(
-            'Waktu tunggu habis. Periksa koneksi dan status Web App Apps Script.'
-          )
-        );
-
-      }, 25000);
-
-
-      window[callbackKey] = (data) => {
-
-        bersihkan();
-
-        if (data && data.success === false) {
-
-          reject(
-            new Error(data.message || 'Permintaan tidak berhasil.')
-          );
-
-        } else {
-
-          resolve(data);
-
-        }
-
+        resolve(data);
       };
 
-
-      const query = new URLSearchParams({
-        ...params,
-        callback: callbackKey,
-        _ts: Date.now().toString()
-      });
-
+      const query = new URLSearchParams(params);
+      query.set('_', String(Date.now()));
 
       script.src = API_URL + '?' + query.toString();
+      script.async = true;
 
-
-      script.onerror = () => {
-
+      script.onerror = function() {
         bersihkan();
-
-        reject(
-          new Error(
-            'Tidak dapat menghubungi Apps Script. Periksa URL dan deployment Web App.'
-          )
-        );
-
+        reject(new Error(
+          'Tidak dapat menghubungi server DIVA COFFEE.'
+        ));
       };
 
+      const timer = setTimeout(() => {
+        bersihkan();
+        reject(new Error(
+          'Waktu koneksi habis. Periksa status transaksi sebelum mengulang.'
+        ));
+      }, 25000);
 
       document.head.appendChild(script);
-
     });
-
   }
 
+  // =====================================
+  // NOTIFIKASI
+  // =====================================
 
-  // =========================================
-  // SCANNER QR
-  // =========================================
+  function tampilPesan(teks, tipe = 'info') {
+    const el = document.getElementById('pesan');
+    el.textContent = teks;
+    el.className = 'message ' + tipe;
+    el.style.display = 'block';
+  }
+
+  function hapusPesan() {
+    const el = document.getElementById('pesan');
+    el.textContent = '';
+    el.className = 'message';
+    el.style.display = 'none';
+  }
+
+  // =====================================
+  // TAMPILKAN MEMBER
+  // =====================================
+
+  function tampilkanMember(data) {
+    memberAktif = data;
+    batasStamp = Number(data.threshold) || 10;
+
+    document.getElementById('namaMember').textContent =
+      data.nama || 'Member Diva Coffee';
+
+    document.getElementById('idMember').textContent =
+      'ID Member: ' + (data.memberId || '-');
+
+    perbaruiSaldo(data.stamp || 0);
+
+    document.getElementById('member').style.display = 'block';
+  }
+
+  function perbaruiSaldo(stamp) {
+    stamp = Number(stamp) || 0;
+
+    document.getElementById('saldoStamp').textContent =
+      stamp + ' / ' + batasStamp;
+
+    const persen = Math.min(100, stamp / batasStamp * 100);
+
+    document.getElementById('progressBar').style.width =
+      persen + '%';
+  }
+
+  // =====================================
+  // MULAI SCAN
+  // =====================================
 
   async function mulaiScan() {
+    hapusPesan();
 
-    if (scanSedangAktif) return;
+    if (typeof Html5Qrcode === 'undefined') {
+      tampilPesan('Library scanner gagal dimuat.', 'error');
+      return;
+    }
 
-    sembunyikanStatus('scanStatus');
+    if (scannerAktif) return;
 
     try {
-
-      if (!window.Html5Qrcode) {
-
-        throw new Error(
-          'Library pemindai QR gagal dimuat. Periksa koneksi internet.'
-        );
-
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('reader');
       }
 
-      html5QrCode = new Html5Qrcode('reader');
-
-      scanSedangAktif = true;
-
-      document.getElementById('scanButton')
-        .classList.add('hidden');
-
-      document.getElementById('stopButton')
-        .classList.remove('hidden');
-
-
       await html5QrCode.start(
-
         { facingMode: 'environment' },
-
         {
           fps: 10,
-          qrbox: { width: 230, height: 230 },
-          aspectRatio: 1.0
+          qrbox: { width: 230, height: 230 }
         },
-
-        async (decodedText) => {
-
-          await hentikanScan();
-
-          await hasilScan(decodedText);
-
-        },
-
-        () => {}
-
+        hasilScan,
+        function() {}
       );
 
+      scannerAktif = true;
+      document.getElementById('btnMulai').disabled = true;
+      document.getElementById('btnStop').disabled = false;
 
-      tampilStatus(
-        'scanStatus',
-        'Arahkan kamera ke QR Code member Diva Coffee.',
+      tampilPesan(
+        'Kamera aktif. Arahkan QR member ke kamera.',
         'info'
       );
 
-    } catch (err) {
-
-      scanSedangAktif = false;
-
-      document.getElementById('scanButton')
-        .classList.remove('hidden');
-
-      document.getElementById('stopButton')
-        .classList.add('hidden');
-
-      tampilStatus(
-        'scanStatus',
-        err.message || 'Kamera tidak dapat dibuka.',
+    } catch (error) {
+      tampilPesan(
+        'Kamera gagal dibuka. Izinkan akses kamera dan gunakan HTTPS.',
         'error'
       );
-
     }
-
   }
 
+  // =====================================
+  // STOP SCANNER
+  // =====================================
 
   async function hentikanScan() {
-
-    if (html5QrCode && scanSedangAktif) {
-
-      try {
-        await html5QrCode.stop();
-      } catch (_) {}
-
-      try {
-        await html5QrCode.clear();
-      } catch (_) {}
-
-    }
-
-    scanSedangAktif = false;
-
-    document.getElementById('scanButton')
-      .classList.remove('hidden');
-
-    document.getElementById('stopButton')
-      .classList.add('hidden');
-
-  }
-
-
-  // =========================================
-  // VERIFIKASI MEMBER
-  // =========================================
-
-  async function hasilScan(qrText) {
-
-    const token = String(qrText || '').trim();
-
-    if (!token) {
-
-      tampilStatus(
-        'scanStatus',
-        'QR Code kosong atau tidak terbaca.',
-        'error'
-      );
-
-      return;
-    }
-
-
-    tampilStatus(
-      'scanStatus',
-      'Memeriksa data member...',
-      'info'
-    );
-
+    if (!html5QrCode || !scannerAktif) return;
 
     try {
+      await html5QrCode.stop();
+      scannerAktif = false;
 
+      document.getElementById('btnMulai').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  // =====================================
+  // VERIFIKASI QR
+  // =====================================
+
+  async function hasilScan(teks) {
+    if (sedangProses || qrTokenAktif === teks) return;
+
+    sedangProses = true;
+    qrTokenAktif = teks;
+
+    await hentikanScan();
+
+    tampilPesan('Memverifikasi member...', 'info');
+
+    try {
       const data = await apiGet({
         api: 'verify',
-        qr: token
+        qr: teks
       });
 
-
-      if (!data || !data.success || !data.memberId) {
-
-        throw new Error(
-          (data && data.message) ||
-          'QR member tidak valid atau member tidak aktif.'
+      if (!data || data.success !== true) {
+        qrTokenAktif = '';
+        tampilPesan(
+          data && data.message
+            ? data.message
+            : 'QR member tidak valid.',
+          'error'
         );
-
+        return;
       }
 
+      tampilkanMember(data);
 
-      qrMemberAktif = token;
-
-      dataMemberAktif = data;
-
-      tampilMember(data);
-
-      sembunyikanStatus('scanStatus');
-
-      sembunyikanStatus('stampStatus');
-
-      document.getElementById('transactionId').value = '';
-
-
-      document.getElementById('memberCard')
-        .scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-
-
-    } catch (err) {
-
-      tampilStatus(
-        'scanStatus',
-        err.message || 'Gagal memverifikasi QR member.',
-        'error'
+      tampilPesan(
+        'Member berhasil diverifikasi. Silakan proses transaksi.',
+        'success'
       );
 
+    } catch (error) {
+      qrTokenAktif = '';
+      tampilPesan(error.message, 'error');
+
+    } finally {
+      sedangProses = false;
     }
-
   }
 
-
-  // =========================================
-  // TAMPILKAN DATA MEMBER
-  // =========================================
-
-  function tampilMember(data) {
-
-    document.getElementById('memberCard')
-      .classList.add('show');
-
-
-    document.getElementById('memberName').textContent =
-      data.name || '-';
-
-
-    document.getElementById('memberId').textContent =
-      data.memberId || '-';
-
-
-    document.getElementById('memberStatus').textContent =
-      data.status || 'AKTIF';
-
-
-    const stamp = Number(data.stamp || 0);
-
-    const threshold = Math.max(
-      1,
-      Number(data.threshold || 10)
-    );
-
-
-    document.getElementById('stampBalance').textContent =
-      stamp;
-
-
-    document.getElementById('stampTarget').textContent =
-      threshold;
-
-
-    document.getElementById('stampProgress').style.width =
-      Math.min(100, (stamp / threshold) * 100) + '%';
-
-
-    document.getElementById('rewardNote').textContent =
-
-      stamp >= threshold
-
-        ? '🎉 Member telah mencapai target reward. Silakan cek ketentuan reward.'
-
-        : 'Kurang ' + (threshold - stamp) +
-          ' stamp lagi untuk mendapatkan reward.';
-
-
-    document.getElementById('stampButton').disabled = false;
-
-  }
-
-
-  // =========================================
-  // TAMBAHKAN STAMP
-  // =========================================
+  // =====================================
+  // TAMBAH STAMP
+  // =====================================
 
   async function konfirmasiStamp() {
-
-    if (!qrMemberAktif || !dataMemberAktif) {
-
-      tampilStatus(
-        'stampStatus',
-        'Scan QR member terlebih dahulu.',
-        'error'
-      );
-
+    if (!qrTokenAktif || !memberAktif) {
+      tampilPesan('Scan QR member terlebih dahulu.', 'error');
       return;
     }
 
+    const nomorNota = document
+      .getElementById('nomorNota')
+      .value.trim();
 
-    const transactionId =
-      document.getElementById('transactionId').value.trim();
-
-
-    if (
-      transactionId.length < 3 ||
-      transactionId.length > 50
-    ) {
-
-      tampilStatus(
-        'stampStatus',
-        'Nomor transaksi wajib diisi (3–50 karakter).',
+    if (nomorNota.length < 3 || nomorNota.length > 50) {
+      tampilPesan(
+        'Nomor nota harus 3-50 karakter.',
         'error'
       );
-
       return;
     }
 
+    const tombol = document.getElementById('btnTambah');
 
-    const button = document.getElementById('stampButton');
+    tombol.disabled = true;
+    tombol.textContent = 'MEMPROSES...';
 
-    button.disabled = true;
-
-    button.textContent = 'Memproses...';
-
-    sembunyikanStatus('stampStatus');
-
+    tampilPesan('Memeriksa nomor nota...', 'info');
 
     try {
-
-      // CEK NOMOR TRANSAKSI
-
-      const check = await apiGet({
-
+      // CEK NOTA SEBELUM MENAMBAH STAMP
+      const cek = await apiGet({
         api: 'check',
-
-        transactionId: transactionId
-
+        transactionId: nomorNota
       });
 
-
-      if (check && check.found) {
-
+      if (!cek || cek.success !== true) {
         throw new Error(
-          'Nomor transaksi ini sudah pernah digunakan untuk mendapatkan stamp.'
+          cek && cek.message
+            ? cek.message
+            : 'Gagal memeriksa nomor nota.'
         );
-
       }
 
+      if (cek.found) {
+        tampilPesan(
+          'Nomor nota sudah pernah digunakan. Stamp tidak ditambahkan lagi.',
+          'error'
+        );
+        return;
+      }
 
-      // TAMBAHKAN STAMP
+      tampilPesan('Menambahkan stamp member...', 'info');
 
-      const result = await apiGet({
-
+      const hasil = await apiGet({
         api: 'add',
-
-        qr: qrMemberAktif,
-
-        transactionId: transactionId
-
+        qr: qrTokenAktif,
+        transactionId: nomorNota
       });
 
-
-      if (!result || !result.success) {
-
+      if (!hasil || hasil.success !== true) {
         throw new Error(
-          (result && result.message) ||
-          'Stamp gagal ditambahkan.'
+          hasil && hasil.message
+            ? hasil.message
+            : 'Stamp gagal ditambahkan.'
         );
-
       }
 
+      batasStamp = Number(hasil.threshold) || batasStamp;
+      perbaruiSaldo(hasil.stamp);
 
-      const newBalance = Number(result.stamp);
+      document.getElementById('nomorNota').value = '';
 
-      if (Number.isFinite(newBalance)) {
-
-        dataMemberAktif.stamp = newBalance;
-
-      }
-
-
-      if (result.threshold) {
-
-        dataMemberAktif.threshold = result.threshold;
-
-      }
-
-
-      tampilMember(dataMemberAktif);
-
-      document.getElementById('transactionId').value = '';
-
-
-      tampilStatus(
-
-        'stampStatus',
-
-        'Berhasil! 1 stamp telah ditambahkan untuk ' +
-        (dataMemberAktif.name || 'member') +
-        '. Saldo sekarang: ' +
-        (result.stamp ?? dataMemberAktif.stamp) +
-        ' stamp.',
-
+      tampilPesan(
+        'Berhasil! 1 stamp ditambahkan untuk ' +
+        hasil.nama + '. Saldo sekarang ' +
+        hasil.stamp + ' / ' + batasStamp + '.',
         'success'
-
       );
 
-
-    } catch (err) {
-
-      tampilStatus(
-
-        'stampStatus',
-
-        (err.message ||
-          'Terjadi kesalahan saat menambahkan stamp.') +
-
-        ' Jika proses sempat timeout, periksa Loyalty_Ledger sebelum mencoba ulang.',
-
+    } catch (error) {
+      // Jika respons add timeout, periksa ledger.
+      // Jangan langsung mengirim transaksi yang sama lagi.
+      tampilPesan(
+        error.message +
+        ' Jangan ulangi nomor nota sebelum status ledger diperiksa.',
         'error'
-
       );
 
     } finally {
-
-      button.disabled = false;
-
-      button.textContent = '+ Tambahkan 1 Stamp';
-
+      tombol.disabled = false;
+      tombol.textContent = '+ TAMBAH STAMP';
     }
-
   }
 
-
-  // =========================================
+  // =====================================
   // RESET MEMBER
-  // =========================================
+  // =====================================
 
-  function resetMember() {
+  async function resetMember() {
+    await hentikanScan();
 
-    qrMemberAktif = '';
+    qrTokenAktif = '';
+    memberAktif = null;
+    batasStamp = 10;
+    sedangProses = false;
 
-    dataMemberAktif = null;
+    document.getElementById('member').style.display = 'none';
+    document.getElementById('namaMember').textContent = '-';
+    document.getElementById('idMember').textContent = '-';
+    document.getElementById('saldoStamp').textContent = '0 / 10';
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('nomorNota').value = '';
 
-
-    document.getElementById('memberCard')
-      .classList.remove('show');
-
-
-    document.getElementById('transactionId').value = '';
-
-
-    sembunyikanStatus('stampStatus');
-
-    sembunyikanStatus('scanStatus');
-
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-
+    tampilPesan(
+      'Member direset. Siap scan member berikutnya.',
+      'info'
+    );
   }
-
 </script>
-
 </body>
 </html>
